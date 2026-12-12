@@ -1,0 +1,9 @@
+config.json
+audio/
+workflows/tts_api.json
+node_modules/
+*.log
+*.bak-*
+.env
+__pycache__/
+*.pyc

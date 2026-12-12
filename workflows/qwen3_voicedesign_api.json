@@ -1,0 +1,38 @@
+{
+  "1": {
+    "class_type": "FB_Qwen3TTSVoiceDesign",
+    "inputs": {
+      "text": "Hi! I finished the changes you asked for, and all the tests pass. Want me to commit them?",
+      "instruct": "A warm, clear, friendly young American woman's voice, like a modern smartphone voice assistant. Calm and confident, smooth natural pacing, crisp articulation, gently upbeat.",
+      "model_choice": "1.7B",
+      "device": "cuda",
+      "precision": "bf16",
+      "language": "English",
+      "seed": 42,
+      "max_new_tokens": 4096,
+      "top_p": 1,
+      "top_k": 50,
+      "temperature": 0.9,
+      "repetition_penalty": 1.05,
+      "attention": "auto",
+      "unload_model_after_generate": false
+    },
+    "_meta": {
+      "title": "Qwen3-TTS VoiceDesign"
+    }
+  },
+  "2": {
+    "class_type": "SaveAudioMP3",
+    "inputs": {
+      "audio": [
+        "1",
+        0
+      ],
+      "filename_prefix": "voice-bridge/reply",
+      "quality": "128k"
+    },
+    "_meta": {
+      "title": "Save Audio (MP3)"
+    }
+  }
+}
