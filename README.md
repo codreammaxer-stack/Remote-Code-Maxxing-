@@ -100,6 +100,8 @@ The hooks only act while the bridge is running. With the bridge stopped, Claude 
 | `summaryStyle` | `detailed` | `detailed`: the spoken summary covers status, what happened, checks and next steps in several short paragraphs. `short`: one to three sentences |
 | `maxSpeakChars` | `4000` | Longest text sent to TTS (about four minutes of speech) |
 | `askTimeoutSec` | `540` | How long an approval or question waits on the phone before falling back to VS Code |
+| `audioMaxAgeMin` | `60` | Spoken replies older than this many minutes are deleted (checked every 5 minutes). `0` keeps them (still capped at the newest 50) |
+| `comfyOutputDir` | `""` | Optional: your ComfyUI `output` folder. If set, the copies ComfyUI saves in its `voice-bridge` subfolder are cleaned up on the same schedule |
 | `modeCycle` | `["default","acceptEdits","plan","auto"]` | Shift+Tab order of permission modes in VS Code |
 
 ## Troubleshooting

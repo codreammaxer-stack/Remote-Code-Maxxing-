@@ -17,6 +17,8 @@ const DEFAULTS = {
   summaryStyle: 'detailed',
   maxSpeakChars: 4000,
   askTimeoutSec: 540,
+  audioMaxAgeMin: 60,
+  comfyOutputDir: '',
   modeCycle: ['default', 'acceptEdits', 'plan', 'auto'],
 };
 

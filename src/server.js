@@ -10,6 +10,7 @@ const { inject, cycleMode } = require('./inject');
 const { askKind, describe, spokenPrompt } = require('./asks');
 const { LABELS, pressesBetween } = require('./modes');
 const { createTail } = require('./activity');
+const { sweep } = require('./cleanup');
 
 const cfg = loadConfig();
 const PUBLIC_DIR = path.join(ROOT, 'public');
@@ -103,6 +104,21 @@ function enqueueSpeech(text, { show = true } = {}) {
   });
 }
 
+// Time-based cleanup of our copies and, if configured, ComfyUI's copies (only its voice-bridge subfolder).
+function sweepOldAudio() {
+  const maxAge = cfg.audioMaxAgeMin * 60 * 1000;
+  const removed = sweep(AUDIO_DIR, maxAge);
+  if (cfg.comfyOutputDir) removed.push(...sweep(path.join(cfg.comfyOutputDir, 'voice-bridge'), maxAge));
+  if (removed.length) console.log(`[cleanup] deleted ${removed.length} audio file(s) older than ${cfg.audioMaxAgeMin} min`);
+}
+sweepOldAudio();
+setInterval(sweepOldAudio, 5 * 60 * 1000).unref();
+
+/** Backlog replies whose audio was cleaned up lose their Play button instead of 404ing. */
+function withLiveAudio(events) {
+  return events.map((e) => (e.audio && !fs.existsSync(path.join(AUDIO_DIR, path.basename(e.audio))) ? { ...e, audio: undefined } : e));
+}
+
 function pruneAudio() {
   const files = fs.readdirSync(AUDIO_DIR).sort();
   for (const f of files.slice(0, Math.max(0, files.length - KEEP_AUDIO))) {
@@ -192,7 +208,7 @@ async function handle(req, res) {
   if (route === 'GET /events') {
     res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
     const openAsks = [...asks.values()].map((a) => a.view);
-    res.write(`data: ${JSON.stringify({ type: 'backlog', events: backlog, activity, asks: openAsks, mode, label: LABELS[mode] || mode, modes: cfg.modeCycle.map((m) => ({ mode: m, label: LABELS[m] || m })) })}\n\n`);
+    res.write(`data: ${JSON.stringify({ type: 'backlog', events: withLiveAudio(backlog), activity, asks: openAsks, mode, label: LABELS[mode] || mode, modes: cfg.modeCycle.map((m) => ({ mode: m, label: LABELS[m] || m })) })}\n\n`);
     clients.add(res);
     const ping = setInterval(() => res.write(': ping\n\n'), 25000);
     req.on('close', () => { clearInterval(ping); clients.delete(res); });
