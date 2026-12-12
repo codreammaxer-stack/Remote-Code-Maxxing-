@@ -18,6 +18,9 @@
   .dot { width:10px; height:10px; border-radius:50%; background:var(--bad); }
   .dot.on { background:var(--ok); }
   #state { color:var(--dim); font-size:13px; text-align:right; }
+  #stop { padding:6px 12px; font-size:14px; font-weight:600; border-radius:16px; background:var(--accent); border:1px solid var(--accent); color:#fff; }
+  #stop.paused { background:var(--panel); border-color:var(--line); color:var(--text); }
+  #stop[hidden] { display:none; }
   #modes { display:flex; gap:6px; padding:0 16px 10px; border-bottom:1px solid var(--line); overflow-x:auto; }
   #modes button { flex:1; padding:8px 6px; font-size:14px; font-weight:600; white-space:nowrap; background:var(--panel); border:1px solid var(--line); color:var(--dim); }
   #modes button.on { background:var(--accent); border-color:var(--accent); color:#fff; }
@@ -69,6 +72,7 @@
   <span id="dot" class="dot" title="connection"></span>
   <h1>Voice Bridge</h1>
   <span id="state">offline</span>
+  <button id="stop" type="button" hidden aria-label="Pause audio">⏸ Pause</button>
 </header>
 <nav id="modes" aria-label="Permission mode"></nav>
 <main id="log"><p class="empty" id="empty">Tap the box below, then the microphone on your keyboard, and speak. Claude's spoken summary plays here.</p></main>
@@ -131,6 +135,19 @@
   }
   document.addEventListener('touchend', unlockAudio, { passive: true });
   document.addEventListener('click', unlockAudio);
+
+  // Pause/resume button: shown while a clip is loaded, hidden when it ends.
+  const stopBtn = $('stop');
+  const realClip = () => player.src && player.src !== SILENT && !player.ended;
+  function syncStop() {
+    stopBtn.hidden = !realClip();
+    const paused = player.paused;
+    stopBtn.textContent = paused ? '▶ Resume' : '⏸ Pause';
+    stopBtn.classList.toggle('paused', paused);
+    stopBtn.setAttribute('aria-label', paused ? 'Resume audio' : 'Pause audio');
+  }
+  ['play', 'playing', 'pause', 'ended', 'emptied'].forEach((e) => player.addEventListener(e, syncStop));
+  stopBtn.onclick = () => (player.paused ? player.play().catch(() => {}) : player.pause());
 
   function play(src) {
     player.src = withToken(src);
